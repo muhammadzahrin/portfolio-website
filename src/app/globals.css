@@ -306,6 +306,20 @@ html.disable-backdrop-blur .glass-card-surface {
   font-weight: 700;
 }
 
+/* Hovered memory's name by the pointer: a black box whose edges fade out (the same-colour shadow) */
+.memory-tip {
+  position: fixed;
+  z-index: 40;
+  /* Its own width, not squeezed by the screen edge it's placed against */
+  width: max-content;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.78);
+  box-shadow: 0 0 14px 10px rgba(0, 0, 0, 0.78);
+}
+
 /*
  * Opened memory: image above the text on phones, beside it on desktop.
  * The panel itself never scrolls, only .memory-text (84px = the dialog's padding).

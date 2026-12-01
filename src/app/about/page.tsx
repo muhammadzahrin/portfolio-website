@@ -1,8 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { aboutData } from '@/data/about';
 import { memoriesData } from '@/data/memories';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { Section } from '@/components/ui/Section';
 import { AboutIntro } from '@/components/about/AboutIntro';
 import { MemoryGrid } from '@/components/about/MemoryGrid';
@@ -16,10 +14,11 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="pb-10">
-      {/* Exactly one single <h1> via PageHeader */}
-      <PageHeader title="About Me" subtitle={aboutData.headline} />
+      {/* No visible title: the page opens on the bio. The heading stays for screen readers. */}
+      <h1 className="sr-only">About Me</h1>
 
-      <Section id="about-bio" className="pt-0 sm:pt-0 md:pt-0">
+      {/* Same top gap the page title used to leave under the nav */}
+      <Section id="about-bio" className="pt-3 sm:pt-5 md:pt-5">
         <AboutIntro />
       </Section>
 
