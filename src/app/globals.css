@@ -479,12 +479,15 @@ html.disable-backdrop-blur .glass-card-surface {
 }
 
 /* Each bubble drifts slowly in place, out of step with the others. `translate`, not transform, so the press effect still works */
-.bubble-row .bubble-link {
+.bubble-row .bubble-link,
+.orb-grid .bubble-link {
   animation: bubble-float 7s ease-in-out infinite;
 }
 
-.bubble-row > :nth-child(2) { animation-delay: -2.3s; animation-duration: 8s; }
-.bubble-row > :nth-child(3) { animation-delay: -4.6s; animation-duration: 7.5s; }
+.bubble-row > :nth-child(2),
+.orb-grid > :nth-child(3n + 2) { animation-delay: -2.3s; animation-duration: 8s; }
+.bubble-row > :nth-child(3),
+.orb-grid > :nth-child(3n + 3) { animation-delay: -4.6s; animation-duration: 7.5s; }
 
 @keyframes bubble-float {
   0%, 100% { translate: 0 0; }
@@ -494,104 +497,39 @@ html.disable-backdrop-blur .glass-card-surface {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble-row .bubble-link { animation: none; }
+  .bubble-row .bubble-link,
+  .orb-grid .bubble-link { animation: none; }
 }
 
-/* Contact: glossy coloured icons in interlocking rows (ContactBubbles.tsx). Each icon spans two
-   columns, so starting a row one column over offsets it by half an icon. */
+/* Contact: the Home bubbles in interlocking rows (ContactBubbles.tsx). Each bubble spans two
+   columns, so starting a row one column over offsets it by half a bubble. */
 .orb-grid {
-  --orb-size: 76px;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  row-gap: 0.75rem;
+  row-gap: 0.5rem;
 }
 
-.orb-item {
+.orb-grid > .bubble-link {
   grid-row: var(--phone-row);
   grid-column: var(--phone-col) / span 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding-bottom: 0.25rem;
-  border-radius: 1rem;
+  justify-self: center;
 }
 
-.orb-item:focus-visible {
+.orb-grid > .bubble-link:focus-visible {
   outline: 2px solid #38bdf8;
   outline-offset: 2px;
 }
 
 @media (min-width: 640px) {
   .orb-grid {
-    --orb-size: 112px;
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    row-gap: 1.5rem;
+    row-gap: 1rem;
   }
 
-  .orb-item {
+  .orb-grid > .bubble-link {
     grid-row: var(--row);
     grid-column: var(--col) / span 2;
   }
-}
-
-.orb {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--orb-size);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  color: #fff;
-  /* Glass bubble: light shines through and glows along the bottom, darker towards the top */
-  background:
-    radial-gradient(ellipse 62% 32% at 50% 94%, rgba(255, 255, 255, 0.6), transparent 70%),
-    radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--orb) 55%, white) 0%, var(--orb) 50%, color-mix(in srgb, var(--orb) 60%, black) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
-    0 8px 18px rgba(0, 0, 0, 0.45);
-  transition: transform 150ms ease-out;
-}
-
-/* Glassy shine over the top half, in front of the icon */
-.orb::after {
-  content: '';
-  position: absolute;
-  top: 5%;
-  left: 13%;
-  right: 13%;
-  height: 46%;
-  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.05));
-  pointer-events: none;
-}
-
-@media (hover: hover) {
-  .orb-item:hover .orb {
-    transform: scale(1.06);
-  }
-}
-
-.orb-label {
-  margin-top: 0.5rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-}
-
-.orb-sub {
-  font-size: 0.6875rem;
-  color: rgb(203 213 225);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-  /* The email stays on one line, spilling evenly past its column on phones */
-  white-space: nowrap;
-}
-
-@media (min-width: 640px) {
-  .orb-label { font-size: 0.9375rem; }
-  .orb-sub { font-size: 0.75rem; }
 }
 
 /* Thin glassy bar along the bottom of a slideshow picture: starts full and empties towards the right,

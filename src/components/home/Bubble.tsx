@@ -2,8 +2,11 @@ import React from 'react';
 import Link from 'next/link';
 
 interface BubbleProps {
-  href: string;
+  /** Where it goes; http links open in a new tab. Without one it's a button that runs onClick. */
+  href?: string;
+  onClick?: () => void;
   label: string;
+  style?: React.CSSProperties;
   /** Text curved around the bubble, centred over the top */
   ringText: string;
   /** Optional second line, centred along the bottom and read left to right */
@@ -20,9 +23,10 @@ const RING_RADIUS = 42;
 const BOTTOM_RADIUS = 49;
 
 /** Soap-bubble link with its label curved around it, like a console menu bubble. */
-export function Bubble({ href, label, ringText, ringBottom, id, iconClassName, children }: BubbleProps) {
-  return (
-    <Link href={href} aria-label={label} className="bubble-link apple-press">
+export function Bubble({ href, onClick, label, style, ringText, ringBottom, id, iconClassName, children }: BubbleProps) {
+  const common = { 'aria-label': label, className: 'bubble-link apple-press', style };
+  const inner = (
+    <>
       <svg viewBox="0 0 100 100" className="bubble-ring" aria-hidden="true">
         {/* Circle starting at the bottom and going up the left, so text centred on it sits over the top */}
         <path id={id} fill="none" d={`M 50,${50 + RING_RADIUS} a ${RING_RADIUS},${RING_RADIUS} 0 1,1 0,-${RING_RADIUS * 2} a ${RING_RADIUS},${RING_RADIUS} 0 1,1 0,${RING_RADIUS * 2}`} />
@@ -46,6 +50,20 @@ export function Bubble({ href, label, ringText, ringBottom, id, iconClassName, c
       <span className="bubble">
         <span className={iconClassName}>{children}</span>
       </span>
+    </>
+  );
+
+  if (!href) {
+    return (
+      <button type="button" onClick={onClick} {...common}>
+        {inner}
+      </button>
+    );
+  }
+  const external = href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+  return (
+    <Link href={href} {...common} {...external}>
+      {inner}
     </Link>
   );
 }

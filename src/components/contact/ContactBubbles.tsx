@@ -2,9 +2,11 @@
 
 import React, { useState } from 'react';
 import { siteConfig } from '@/data/siteConfig';
+import { Bubble } from '@/components/home/Bubble';
 import { MailIcon, LinkedinIcon, GithubIcon, YoutubeIcon, GamepadIcon } from '@/components/ui/Icons';
 
-const ICON = 'w-1/2 h-1/2 drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]';
+// Same size as the hand in the Home bubble
+const ICON = 'w-8 h-8';
 
 const CopyIcon = () => (
   <svg viewBox="0 0 24 24" className={ICON} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -20,9 +22,8 @@ const DownloadIcon = () => (
 );
 
 /**
- * Handheld-console-style home screen: glossy round icons in staggered rows, a label under each.
- * Positions are grid columns (each icon spans two): 8 columns on wider screens, 6 on phones,
- * so the rows interlock like a honeycomb either way.
+ * The Home page's soap bubbles, in staggered rows. Positions are grid columns (each bubble spans
+ * two): 8 columns on wider screens, 6 on phones, so the rows interlock either way.
  */
 export function ContactBubbles() {
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
@@ -37,56 +38,48 @@ export function ContactBubbles() {
     setTimeout(() => setCopied(null), 2000);
   };
 
-  const external = { target: '_blank', rel: 'noopener noreferrer' };
   const items = [
-    { label: 'Email me', color: '#2563eb', at: [1, 2], phoneAt: [1, 2], icon: <MailIcon className={ICON} />, link: { href: siteConfig.socials.email } },
+    { id: 'email', label: 'Email me', at: [1, 2], phoneAt: [1, 2], icon: <MailIcon className={ICON} />, href: siteConfig.socials.email },
     {
+      id: 'copy',
       label: copied === 'yes' ? 'Copied!' : copied === 'failed' ? "Couldn't copy" : 'Copy email',
       sub: siteConfig.contactEmail,
-      color: '#0d9488',
       at: [1, 4],
       phoneAt: [1, 4],
       icon: <CopyIcon />,
       onClick: copyEmail,
     },
     // Placeholder until the public CV is ready
-    { label: 'Download CV', sub: 'Coming soon', color: '#d97706', at: [1, 6], phoneAt: [3, 4], icon: <DownloadIcon />, onClick: () => {} },
-    { label: 'LinkedIn', color: '#0a66c2', at: [2, 1], phoneAt: [2, 1], icon: <LinkedinIcon className={ICON} />, link: { href: siteConfig.socials.linkedin, ...external } },
-    { label: 'GitHub', color: '#3f4654', at: [2, 3], phoneAt: [2, 3], icon: <GithubIcon className={ICON} />, link: { href: siteConfig.socials.github, ...external } },
-    { label: 'YouTube', color: '#dc2626', at: [2, 5], phoneAt: [2, 5], icon: <YoutubeIcon className={ICON} />, link: { href: siteConfig.socials.youtube, ...external } },
-    { label: 'itch.io', sub: 'My games', color: '#7c3aed', at: [2, 7], phoneAt: [3, 2], icon: <GamepadIcon className={ICON} />, link: { href: siteConfig.socials.itch, ...external } },
+    { id: 'cv', label: 'Download CV', sub: 'Coming soon', at: [1, 6], phoneAt: [3, 4], icon: <DownloadIcon />, onClick: () => {} },
+    { id: 'linkedin', label: 'LinkedIn', at: [2, 1], phoneAt: [2, 1], icon: <LinkedinIcon className={ICON} />, href: siteConfig.socials.linkedin },
+    { id: 'github', label: 'GitHub', at: [2, 3], phoneAt: [2, 3], icon: <GithubIcon className={ICON} />, href: siteConfig.socials.github },
+    { id: 'youtube', label: 'YouTube', at: [2, 5], phoneAt: [2, 5], icon: <YoutubeIcon className={ICON} />, href: siteConfig.socials.youtube },
+    { id: 'itch', label: 'itch.io', sub: 'My games', at: [2, 7], phoneAt: [3, 2], icon: <GamepadIcon className={ICON} />, href: siteConfig.socials.itch },
   ];
 
   return (
-    <div className="orb-grid max-w-3xl mx-auto px-4 sm:px-6">
-      {items.map((item) => {
-        const style = {
-          '--orb': item.color,
-          '--row': item.at[0],
-          '--col': item.at[1],
-          '--phone-row': item.phoneAt[0],
-          '--phone-col': item.phoneAt[1],
-        } as React.CSSProperties;
-        const inner = (
-          <>
-            <span className="orb">{item.icon}</span>
-            {/* aria-live so screen readers hear "Copied!" */}
-            <span className="orb-label" aria-live={item.onClick ? 'polite' : undefined}>
-              {item.label}
-            </span>
-            {item.sub && <span className="orb-sub">{item.sub}</span>}
-          </>
-        );
-        return item.link ? (
-          <a key={item.color} {...item.link} className="orb-item apple-press" style={style}>
-            {inner}
-          </a>
-        ) : (
-          <button key={item.color} type="button" onClick={item.onClick} className="orb-item apple-press" style={style}>
-            {inner}
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <div className="orb-grid max-w-3xl mx-auto px-4 sm:px-6">
+        {items.map((item) => (
+          <Bubble
+            key={item.id}
+            id={`ring-${item.id}`}
+            href={item.href}
+            onClick={item.onClick}
+            label={item.sub ? `${item.label}, ${item.sub}` : item.label}
+            ringText={item.label}
+            ringBottom={item.sub}
+            iconClassName="bubble-spin text-white"
+            style={{ '--row': item.at[0], '--col': item.at[1], '--phone-row': item.phoneAt[0], '--phone-col': item.phoneAt[1] } as React.CSSProperties}
+          >
+            {item.icon}
+          </Bubble>
+        ))}
+      </div>
+      {/* The ring text is hidden from screen readers, so they hear the copy result here */}
+      <span className="sr-only" aria-live="polite">
+        {copied === 'yes' ? 'Email copied' : copied === 'failed' ? "Couldn't copy the email" : ''}
+      </span>
+    </>
   );
 }
