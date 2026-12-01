@@ -43,42 +43,77 @@ const SortIcon = () => (
   </svg>
 );
 
-/** Sort icon; its options drop down on hover, or on tap/keyboard focus. */
+const FilterIcon = () => (
+  <svg viewBox="0 0 24 24" className="w-4 h-4 mx-1.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 5h18l-7 8v6l-4 2v-8z" />
+  </svg>
+);
+
+/** Sort icon; its options drop down when a mouse hovers it, and pressing it opens or closes them. */
 function SortMenu({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement | null>(null);
   const current = SORTS.find((s) => s.id === value);
+
+  // Pressing anywhere else, or Escape, closes it
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
   return (
-    <div className="group relative shrink-0">
+    <div
+      ref={boxRef}
+      className="relative shrink-0"
+      // Only a mouse: a tap also fires these, and would open the menu just before the press toggles it shut
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
+    >
       <button
         type="button"
         aria-label={`Sort by: ${current?.label}`}
-        aria-haspopup="true"
-        className="apple-press flex items-center justify-center w-10 h-10 rounded-full glass-surface border border-white/10 text-slate-300 hover:text-white group-hover:text-white group-focus-within:text-white"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={`apple-press flex items-center justify-center w-10 h-10 rounded-full glass-surface border border-white/10 hover:text-white ${
+          open ? 'text-white' : 'text-slate-300'
+        }`}
       >
         <SortIcon />
       </button>
-      {/* pt instead of a margin, so the pointer can cross the gap without the menu closing */}
-      <div className="absolute right-0 top-full z-20 pt-1.5 hidden group-hover:block group-focus-within:block">
-        <div role="group" aria-label="Sort memories" className="flex flex-col gap-0.5 p-1.5 rounded-2xl glass-surface border border-white/10 min-w-32">
-          <span className="px-3 pt-1 pb-0.5 text-[11px] text-slate-400">Sort by</span>
-          {SORTS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={s.id === value}
-              onClick={(e) => {
-                onChange(s.id);
-                // Close it on phones, where it stays open while focused
-                e.currentTarget.blur();
-              }}
-              className={`apple-press px-3 py-1.5 rounded-full text-left text-xs font-semibold border ${
-                s.id === value ? 'bg-sky-500/20 text-sky-200 border-sky-400/30' : 'text-slate-300 border-transparent hover:text-white hover:bg-white/5'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+      {open && (
+        // pt instead of a margin, so the pointer can cross the gap without the menu closing.
+        // Phones: the filters wrap and push the button to the right edge, so the menu opens leftwards.
+        <div className="absolute right-0 sm:right-auto sm:left-0 top-full z-20 pt-1.5">
+          <div role="group" aria-label="Sort memories" className="flex flex-col gap-0.5 p-1.5 rounded-2xl glass-surface border border-white/10 min-w-32">
+            <span className="px-3 pt-1 pb-0.5 text-[11px] text-slate-400">Sort by</span>
+            {SORTS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={s.id === value}
+                onClick={() => {
+                  onChange(s.id);
+                  setOpen(false);
+                }}
+                className={`apple-press px-3 py-1.5 rounded-full text-left text-xs font-semibold border ${
+                  s.id === value ? 'bg-sky-500/20 text-sky-200 border-sky-400/30' : 'text-slate-300 border-transparent hover:text-white hover:bg-white/5'
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -147,12 +182,12 @@ interface MemoryGridProps {
 
 /**
  * Grid of tilted memories on a glass panel, after the PS2 memory card screen.
- * Desktop: hovering selects, and the selected name shows top right.
- * Phones have no hover, so every name sits under its memory and one tap opens it.
+ * Every name sits under its memory. Desktop: hovering lights a memory up. Phones: one tap opens it.
  */
 export function MemoryGrid({ memories }: MemoryGridProps) {
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState('type');
+  // The memory under the pointer (or keyboard focus); none lights up otherwise
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [openMemory, setOpenMemory] = useState<Memory | null>(null);
@@ -164,7 +199,6 @@ export function MemoryGrid({ memories }: MemoryGridProps) {
   const filtered = filter === 'all' ? memories : memories.filter((m) => m.category === filter);
   const compare = SORTS.find((s) => s.id === sort)?.compare;
   const visible = compare ? [...filtered].sort(compare) : filtered;
-  const selected = visible.find((m) => m._id === selectedId) ?? visible[0];
 
   const handleOpen = (memory: Memory, trigger: HTMLButtonElement) => {
     if (pressedId) return;
@@ -186,73 +220,42 @@ export function MemoryGrid({ memories }: MemoryGridProps) {
     ...(Object.keys(CATEGORY_LABELS) as MemoryCategory[]).map((id) => ({ id, label: CATEGORY_LABELS[id] })),
   ];
 
-  // Where the hovered (or keyboard-focused) memory's name shows; null hides it
-  const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
-  const followPointer = (e: React.PointerEvent) => {
-    // Phones show every name under its memory, so only a mouse or pen gets the tip
-    if (e.pointerType !== 'touch') setTip({ x: e.clientX, y: e.clientY });
-  };
-  const hovered = visible.find((m) => m._id === selectedId);
-
   return (
     <div>
-      <div className="flex items-start justify-between gap-2 mb-6">
-        <FilterPills label="Filter memories" filters={filters} value={filter} onChange={setFilter} className="" />
+      {/* Filters, a thin divider, then sort, all from the left */}
+      <div className="flex items-center gap-2.5 mb-6">
+        <FilterPills label="Filter memories" filters={filters} value={filter} onChange={setFilter} className="" icon={<FilterIcon />} />
+        <span aria-hidden="true" className="self-stretch w-px my-1.5 bg-white/20 shrink-0" />
         <SortMenu value={sort} onChange={setSort} />
       </div>
 
       <div className="relative rounded-2xl glass-surface border border-sky-400/20 p-4 md:p-8">
-        <ul className="grid grid-cols-4 md:grid-cols-5 gap-x-3.5 gap-y-5 md:gap-x-14 md:gap-y-10">
+        {/* Desktop: fixed-size memories, centred, so five columns by four rows fit on a laptop screen */}
+        <ul className="grid grid-cols-4 gap-x-3.5 gap-y-5 md:grid-cols-[repeat(5,96px)] md:justify-center md:gap-x-16 md:gap-y-5">
           {visible.map((memory) => (
             <li key={memory._id}>
               <button
                 type="button"
                 onClick={(e) => handleOpen(memory, e.currentTarget)}
                 onPointerEnter={() => setSelectedId(memory._id)}
-                onPointerMove={followPointer}
-                onPointerLeave={() => setTip(null)}
-                onFocus={(e) => {
-                  setSelectedId(memory._id);
-                  // Keyboard: the name shows under the memory instead of at the pointer
-                  if (e.currentTarget.matches(':focus-visible')) {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    setTip({ x: r.left + r.width / 2, y: r.bottom });
-                  }
-                }}
-                onBlur={() => setTip(null)}
+                onPointerLeave={() => setSelectedId(null)}
+                onFocus={() => setSelectedId(memory._id)}
+                onBlur={() => setSelectedId(null)}
                 aria-label={`Open ${memory.title} (${memory.subtitle})`}
-                className={`memory-item block w-full ${memory._id === selected?._id ? 'memory-selected' : ''} ${
+                className={`memory-item block w-full ${memory._id === selectedId ? 'memory-selected' : ''} ${
                   memory._id === pressedId ? 'memory-pressed' : ''
                 }`}
               >
                 <span className="memory-icon">
                   <MemoryArt memory={memory} />
                 </span>
-                <span className="md:hidden mt-1.5 block text-center text-[11px] leading-tight text-slate-200">{memory.title}</span>
+                {/* relative: drawn over the glow, not under it */}
+                <span className="relative mt-1.5 block text-center text-[11px] md:text-xs leading-tight text-slate-200">{memory.title}</span>
               </button>
             </li>
           ))}
         </ul>
       </div>
-
-      {/* Outside the glass: a blur on a parent would pin this fixed tip to that parent */}
-      {tip && hovered && !openMemory && (
-        <div
-          aria-hidden="true"
-          className="memory-tip"
-          style={{
-            left: tip.x,
-            top: tip.y,
-            // Near the right or bottom edge it flips to the other side of the pointer, so it stays on screen
-            transform: `translate(${tip.x > window.innerWidth - 280 ? 'calc(-100% - 16px)' : '16px'}, ${
-              tip.y > window.innerHeight - 100 ? 'calc(-100% - 12px)' : '20px'
-            })`,
-          }}
-        >
-          <p className="memory-name text-lg text-amber-200">{hovered.title}</p>
-          <p className="text-xs text-slate-300">{hovered.subtitle}</p>
-        </div>
-      )}
 
       {openMemory && <MemoryDetail memory={openMemory} onClose={handleClose} />}
     </div>

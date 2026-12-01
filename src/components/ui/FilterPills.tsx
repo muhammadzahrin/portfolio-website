@@ -6,11 +6,14 @@ interface FilterPillsProps<T extends string> {
   value: T;
   onChange: (id: T) => void;
   className?: string;
+  /** Shown first, inside the capsule */
+  icon?: React.ReactNode;
 }
 
-export function FilterPills<T extends string>({ label, filters, value, onChange, className = 'mb-6' }: FilterPillsProps<T>) {
+export function FilterPills<T extends string>({ label, filters, value, onChange, className = 'mb-6', icon }: FilterPillsProps<T>) {
   return (
     <div role="group" aria-label={label} className={`flex flex-wrap items-center gap-1 p-1.5 rounded-3xl glass-surface w-fit border border-white/10 ${className}`}>
+      {icon}
       {filters.map((f) => {
         const active = value === f.id;
         return (
