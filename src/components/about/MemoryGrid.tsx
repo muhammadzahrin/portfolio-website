@@ -276,8 +276,8 @@ export function MemoryGrid({ memories }: MemoryGridProps) {
       </div>
 
       <div className="relative rounded-2xl glass-surface border border-sky-400/20 p-4 md:p-8 md:pt-6">
-        {/* Desktop: five columns across the whole panel, each memory a fixed 80px in the middle of its
-            column, so five by four rows fit on a laptop screen */}
+        {/* Desktop: five columns across the whole panel, each memory a fixed 100px in the middle of its
+            column, sized so a 1280x590 laptop window shows five by four rows */}
         <ul className="grid grid-cols-4 gap-x-3.5 gap-y-4 md:grid-cols-5 md:gap-x-6 md:gap-y-3">
           {visible.map((memory) => (
             <li key={memory._id}>
@@ -293,7 +293,7 @@ export function MemoryGrid({ memories }: MemoryGridProps) {
                   memory._id === pressedId ? 'memory-pressed' : ''
                 }`}
               >
-                <span className="memory-icon md:w-20 md:mx-auto">
+                <span className="memory-icon md:w-[100px] md:mx-auto">
                   <MemoryArt memory={memory} />
                 </span>
                 {/* Pulled up into the space the tilt leaves under the picture, so it reads as this row's
