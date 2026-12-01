@@ -305,6 +305,41 @@ html.disable-backdrop-blur .glass-card-surface {
   font-family: var(--font-emotion-engine), system-ui, sans-serif;
   font-weight: 700;
 }
+
+/* A memory's name: one line, centred; too long, it scrolls left in a loop (MarqueeName) */
+.memory-marquee {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.memory-marquee-track {
+  display: inline-block;
+}
+
+/* Scrolling: starts at the left, inset past the fade, and both edges fade out instead of cutting off */
+.memory-marquee-on {
+  text-align: left;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+}
+
+.memory-marquee-on .memory-marquee-track {
+  padding-left: 10px;
+  animation: memory-marquee var(--loop) linear infinite;
+}
+
+/* Pause at the start, then move left exactly one name plus the gap: the repeat lands where the
+   name began, so jumping back to the start is invisible */
+@keyframes memory-marquee {
+  0%, 25% { transform: translateX(0); }
+  100% { transform: translateX(var(--shift)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-marquee-on .memory-marquee-track { animation: none; }
+}
 /*
  * Opened memory: image above the text on phones, beside it on desktop.
  * The panel itself never scrolls, only .memory-text (84px = the dialog's padding).

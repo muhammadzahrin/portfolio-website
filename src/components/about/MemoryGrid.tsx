@@ -118,6 +118,52 @@ function SortMenu({ value, onChange }: { value: string; onChange: (id: string) =
   );
 }
 
+// Space between the end of a scrolling name and its repeat, and how fast it moves
+const MARQUEE_GAP = 24;
+const MARQUEE_PX_PER_S = 30;
+
+/**
+ * A name on one line. One too long for it scrolls left in a loop: its repeat follows it in, so it
+ * runs straight on to the start again, then pauses there before the next loop (.memory-marquee).
+ */
+function MarqueeName({ text, className }: { text: string; className: string }) {
+  const boxRef = useRef<HTMLSpanElement | null>(null);
+  const textRef = useRef<HTMLSpanElement | null>(null);
+  // How far the text travels per loop; 0 when it fits
+  const [shift, setShift] = useState(0);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const name = textRef.current;
+    if (!box || !name) return;
+    const check = () => setShift(name.offsetWidth > box.clientWidth ? name.offsetWidth + MARQUEE_GAP : 0);
+    check();
+    // Re-check when the column resizes or the font loads
+    const observer = new ResizeObserver(check);
+    observer.observe(box);
+    observer.observe(name);
+    return () => observer.disconnect();
+  }, [text]);
+
+  const style = shift
+    ? // The first quarter of each loop is the pause (see the keyframes), so moving takes the other three
+      ({ '--shift': `-${shift}px`, '--loop': `${shift / MARQUEE_PX_PER_S / 0.75}s` } as React.CSSProperties)
+    : undefined;
+
+  return (
+    <span ref={boxRef} className={`memory-marquee ${shift ? 'memory-marquee-on' : ''} ${className}`} style={style}>
+      <span className="memory-marquee-track">
+        <span ref={textRef}>{text}</span>
+        {shift > 0 && (
+          <span aria-hidden="true" style={{ paddingLeft: MARQUEE_GAP }}>
+            {text}
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
 /** The memory's 2D image, or a generated tile until there is one. */
 function MemoryArt({ memory }: { memory: Memory }) {
   if (memory.image) {
@@ -230,8 +276,9 @@ export function MemoryGrid({ memories }: MemoryGridProps) {
       </div>
 
       <div className="relative rounded-2xl glass-surface border border-sky-400/20 p-4 md:p-8 md:pt-6">
-        {/* Desktop: fixed-size memories, centred, so five columns by four rows fit on a laptop screen */}
-        <ul className="grid grid-cols-4 gap-x-3.5 gap-y-4 md:grid-cols-[repeat(5,80px)] md:justify-center md:gap-x-16 md:gap-y-3">
+        {/* Desktop: five columns across the whole panel, each memory a fixed 80px in the middle of its
+            column, so five by four rows fit on a laptop screen */}
+        <ul className="grid grid-cols-4 gap-x-3.5 gap-y-4 md:grid-cols-5 md:gap-x-6 md:gap-y-3">
           {visible.map((memory) => (
             <li key={memory._id}>
               <button
@@ -246,13 +293,12 @@ export function MemoryGrid({ memories }: MemoryGridProps) {
                   memory._id === pressedId ? 'memory-pressed' : ''
                 }`}
               >
-                <span className="memory-icon">
+                <span className="memory-icon md:w-20 md:mx-auto">
                   <MemoryArt memory={memory} />
                 </span>
-                {/* Pulled up into the space the tilt leaves under the picture, with more space before the
-                    next row, so it reads as this row's name. relative: drawn over the glow. */}
-                {/* md:-mx-5: wider than the picture, into the column gap, so names wrap less */}
-                <span className="relative -mt-1.5 md:-mx-5 block text-center text-[11px] md:text-xs leading-tight text-slate-200">{memory.title}</span>
+                {/* Pulled up into the space the tilt leaves under the picture, so it reads as this row's
+                    name. relative: drawn over the glow. */}
+                <MarqueeName text={memory.title} className="relative -mt-1.5 text-[11px] md:text-xs leading-tight text-slate-200" />
               </button>
             </li>
           ))}
