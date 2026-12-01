@@ -1,6 +1,5 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { ContactBubbles } from '@/components/contact/ContactBubbles';
 
 export const metadata: Metadata = {
@@ -10,12 +9,14 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="pb-10">
-      <PageHeader
-        title="Contact"
-        subtitle="Connect for collaboration on software, interactive media, or game development."
-      />
-      <ContactBubbles />
+    // fill-main: fills the space between header and footer, so the bubbles sit in its middle.
+    // -mb-10 cancels the footer's top margin, which would otherwise leave more space below than above.
+    <div className="fill-main -mb-10 flex flex-col justify-center">
+      <h1 className="sr-only">Contact</h1>
+      {/* A plain block, so the bubble grid inside keeps its full width */}
+      <div className="py-10">
+        <ContactBubbles />
+      </div>
     </div>
   );
 }
