@@ -229,9 +229,9 @@ export function MemoryGrid({ memories }: MemoryGridProps) {
         <SortMenu value={sort} onChange={setSort} />
       </div>
 
-      <div className="relative rounded-2xl glass-surface border border-sky-400/20 p-4 md:p-8">
+      <div className="relative rounded-2xl glass-surface border border-sky-400/20 p-4 md:p-8 md:pt-6">
         {/* Desktop: fixed-size memories, centred, so five columns by four rows fit on a laptop screen */}
-        <ul className="grid grid-cols-4 gap-x-3.5 gap-y-5 md:grid-cols-[repeat(5,96px)] md:justify-center md:gap-x-16 md:gap-y-5">
+        <ul className="grid grid-cols-4 gap-x-3.5 gap-y-4 md:grid-cols-[repeat(5,80px)] md:justify-center md:gap-x-16 md:gap-y-3">
           {visible.map((memory) => (
             <li key={memory._id}>
               <button
@@ -249,8 +249,10 @@ export function MemoryGrid({ memories }: MemoryGridProps) {
                 <span className="memory-icon">
                   <MemoryArt memory={memory} />
                 </span>
-                {/* relative: drawn over the glow, not under it */}
-                <span className="relative mt-1.5 block text-center text-[11px] md:text-xs leading-tight text-slate-200">{memory.title}</span>
+                {/* Pulled up into the space the tilt leaves under the picture, with more space before the
+                    next row, so it reads as this row's name. relative: drawn over the glow. */}
+                {/* md:-mx-5: wider than the picture, into the column gap, so names wrap less */}
+                <span className="relative -mt-1.5 md:-mx-5 block text-center text-[11px] md:text-xs leading-tight text-slate-200">{memory.title}</span>
               </button>
             </li>
           ))}
