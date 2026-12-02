@@ -32,12 +32,16 @@ export function AboutIntro() {
 
   return (
     <>
-      <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-8 rounded-2xl glass-surface border border-sky-400/20 p-4 md:p-8">
-        <div className="about-portrait shrink-0">
+      <div className="flex md:items-start gap-6 md:gap-8 rounded-2xl glass-surface border border-sky-400/20 p-4 md:p-8">
+        <div className="about-portrait shrink-0 hidden md:block">
           <Portrait />
         </div>
 
         <div ref={wrapperRef} className="min-w-0 flex-1 text-sm sm:text-base leading-relaxed text-slate-300">
+          {/* Phones: a small photo the text wraps around, so the memories show on the first screen */}
+          <div className="md:hidden float-left w-24 h-24 mr-3 mb-1">
+            <Portrait />
+          </div>
           <p>{first}</p>
           <p className="about-fade mt-3">{second}</p>
           <GlassButton variant="secondary" size="sm" className="mt-2" onClick={() => setOpen(true)}>

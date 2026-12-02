@@ -283,16 +283,16 @@ export function PS3Background() {
 
         const currentAlpha = b.alpha * (0.6 + 0.4 * Math.sin(b.pulse));
 
-        // Draw tiny micro-bubble core
+        // Soft light speck: a white-hot centre fading out evenly in every direction, no hard edge
+        const r = b.size * 4;
+        const glow = ctx.createRadialGradient(b.x, y, 0, b.x, y, r);
+        glow.addColorStop(0, `rgba(224, 242, 254, ${currentAlpha})`);
+        glow.addColorStop(0.2, `${b.color} ${currentAlpha * 0.7})`);
+        glow.addColorStop(0.5, `${b.color} ${currentAlpha * 0.2})`);
+        glow.addColorStop(1, `${b.color} 0)`);
         ctx.beginPath();
-        ctx.arc(b.x, y, b.size, 0, Math.PI * 2);
-        ctx.fillStyle = `${b.color} ${currentAlpha})`;
-        ctx.fill();
-
-        // Subtle ambient glow ring around bubble
-        ctx.beginPath();
-        ctx.arc(b.x, y, b.size * 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = `${b.color} ${currentAlpha * 0.25})`;
+        ctx.arc(b.x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = glow;
         ctx.fill();
       });
     };

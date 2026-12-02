@@ -47,7 +47,7 @@ export default function RootLayout({
       <body className="flex flex-col min-h-screen selection:bg-sky-500/20 selection:text-sky-100 text-slate-100">
         <PS3Background />
         <Navbar />
-        <main id="main-content" className="flex-1">
+        <main id="main-content" className="flex-1 min-h-[calc(100svh-2.75rem)]">
           {children}
         </main>
         <Footer />
