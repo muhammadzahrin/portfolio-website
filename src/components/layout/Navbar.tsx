@@ -24,14 +24,14 @@ export function Navbar() {
               href="/"
               aria-label={`${siteConfig.name}, Home`}
               aria-current={onHome ? 'page' : undefined}
-              className="flex items-center gap-2 px-1 py-1.5 sm:py-1 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
+              className="media-tab media-home flex items-center gap-2 px-1.5 sm:px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
             >
               {/* Laptops only, to leave phones room for the tabs */}
               <span className="hidden sm:flex w-7 h-7 rounded-full bg-gradient-to-tr from-sky-400 to-emerald-400 items-center justify-center text-white shadow-sm shadow-sky-500/40">
                 <SparklesIcon className="w-4 h-4 text-white" />
               </span>
-              {/* Same Emotion Engine font as my name on Home */}
-              <span className="[font-family:var(--font-emotion-engine)] font-bold text-[17px] tracking-wider text-white">{siteConfig.name}</span>
+              {/* Same font as my name on Home. Emotion Engine capitals are 0.67 of the size, the tabs' 0.70: these sizes make the Z as tall as the A in About. top: puts its base on the tabs' baseline */}
+              <span className="[font-family:var(--font-emotion-engine)] relative top-[0.25px] sm:top-[0.75px] font-bold text-[13.6px] sm:text-[14.6px] tracking-wider text-white">{siteConfig.name}</span>
             </Link>
           </li>
           {siteConfig.navItems

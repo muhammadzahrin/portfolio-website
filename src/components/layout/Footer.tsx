@@ -57,11 +57,11 @@ export function Footer() {
 
         <div className="mt-4 pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
           <p className="text-[11px] text-slate-500">
-            © {currentYear} {siteConfig.name}. All project names and descriptions are template placeholders.
+            © {currentYear} {siteConfig.name}
           </p>
           <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wider px-2.5 py-0.5 rounded-full bg-sky-950/30 border border-sky-400/20 text-sky-400/90 select-none">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            v0.1.67
+            v0.1.68
           </span>
         </div>
       </div>

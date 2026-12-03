@@ -1059,7 +1059,8 @@ main:has(> .fill-main) {
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0) 51%, rgba(255, 255, 255, 0.06));
 }
 
-.media-tab[aria-current='page'] {
+/* Home (my name) gets the tabs' hover but is never lit as the current tab */
+.media-tab[aria-current='page']:not(.media-home) {
   color: #fff;
   border-color: rgba(150, 200, 255, 0.85);
   background: linear-gradient(to bottom, #6fa8ee 0%, #3a78d6 49%, #1d52ad 50%, #2c6ccd 100%);
@@ -1067,7 +1068,7 @@ main:has(> .fill-main) {
 }
 
 /* Small arrow under the current tab's label */
-.media-tab[aria-current='page']::after {
+.media-tab[aria-current='page']:not(.media-home)::after {
   content: '';
   position: absolute;
   left: 50%;
